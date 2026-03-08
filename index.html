@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Calculadora de Trading — Exchange</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --border: #2d3a4d;
+      --text: #e6edf3;
+      --muted: #8b9cb3;
+      --green: #3fb950;
+      --red: #f85149;
+      --accent: #58a6ff;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(1.25rem, 4vw, 1.5rem);
+      font-weight: 600;
+      margin: 0 0 4px 0;
+      color: var(--text);
+    }
+
+    .taxa-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    input::placeholder {
+      color: var(--muted);
+    }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b9cb3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    #resultado {
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      color: var(--text);
+      min-height: 60px;
+    }
+
+    #resultado .erro {
+      color: var(--red);
+    }
+
+    #resultado .positivo { color: var(--green); }
+    #resultado .negativo { color: var(--red); }
+
+    .matrix-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: rgba(0,0,0,0.2);
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255,255,255,0.02);
+    }
+
+    td:nth-child(2) { text-align: center; }
+    td:nth-child(3) { text-align: right; font-weight: 500; color: var(--green); }
+
+    @media (min-width: 480px) {
+      body { padding: 20px; }
+      .container { padding-bottom: 40px; }
+      .card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Calculadora de Trading</h1>
+    <p class="taxa-note">Taxa da casa: 4,5% sobre o lucro (já aplicada nos valores).</p>
+
+    <div class="card">
+      <div class="form-group">
+        <label for="tipo">Tipo de aposta</label>
+        <select id="tipo">
+          <option value="lay">LAY (vermelho)</option>
+          <option value="back">BACK (verde)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="odd">Odd de entrada</label>
+        <input type="text" id="odd" inputmode="decimal" placeholder="Ex: 3.55" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="stake">Stake (R$)</label>
+        <input type="text" id="stake" inputmode="decimal" placeholder="Ex: 10" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="oddBack">Odd do BACK (opcional)</label>
+        <input type="text" id="oddBack" inputmode="decimal" placeholder="Deixe vazio para sugestão" autocomplete="off">
+        <p class="hint">Deixe vazio para sugestão automática.</p>
+      </div>
+      <button type="button" class="btn" id="btnCalcular">Calcular</button>
+    </div>
+
+    <div class="card" id="cardResultado">
+      <div id="resultado">Preencha os campos e clique em Calcular.</div>
+    </div>
+
+    <div class="card">
+      <div class="matrix-title">Próximas 40 apostas (a partir da odd recomendada)</div>
+      <div class="table-wrap">
+        <table id="matriz">
+          <thead>
+            <tr>
+              <th id="thValor">Valor (BACK)</th>
+              <th>Odd</th>
+              <th>Lucro líquido</th>
+            </tr>
+          </thead>
+          <tbody id="matrizBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NUM_LINHAS = 40;
+    const PASSO_ODD = 0.05;
+    const TAXA_PCT = 4.5;
+    const FATOR_TAXA = 1 - TAXA_PCT / 100;
+
+    function $(id) { return document.getElementById(id); }
+
+    function fmt(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+    function fmtOdd(v) { return Number(v).toFixed(2); }
+
+    function atualizarMatrizLay(stake, responsabilidade, oddInicial) {
+      const tbody = $('matrizBody');
+      $('thValor').textContent = 'Valor (BACK)';
+      tbody.innerHTML = '';
+      const total = stake + responsabilidade;
+      for (let i = 0; i < NUM_LINHAS; i++) {
+        const o = oddInicial + i * PASSO_ODD;
+        const valorBack = total / o;
+        const lucro = (stake - valorBack) * FATOR_TAXA;
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + fmt(valorBack) + '</td><td>' + fmtOdd(o) + '</td><td>' + fmt(lucro) + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    function atualizarMatrizBack(stake, oddBack, oddLayInicial) {
+      const tbody = $('matrizBody');
+      $('thValor').textContent = 'Valor (LAY)';
+      tbody.innerHTML = '';
+      for (let i = 0; i < NUM_LINHAS; i++) {
+        const o = oddLayInicial - i * PASSO_ODD;
+        if (o < 1.01) break;
+        const valorLay = (stake * oddBack) / o;
+        const lucro = (valorLay - stake) * FATOR_TAXA;
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + fmt(valorLay) + '</td><td>' + fmtOdd(o) + '</td><td>' + fmt(lucro) + '</td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    function calcular() {
+      const resultado = $('resultado');
+      const tipo = $('tipo').value;
+      const oddStr = ($('odd').value || '').trim().replace(',', '.');
+      const stakeStr = ($('stake').value || '').trim().replace(',', '.');
+      const oddBackStr = ($('oddBack').value || '').trim().replace(',', '.');
+
+      if (!oddStr || !stakeStr) {
+        resultado.innerHTML = '<span class="erro">Preencha Odd de entrada e Stake (R$).</span>';
+        return;
+      }
+
+      const odd = parseFloat(oddStr);
+      const stake = parseFloat(stakeStr);
+      if (isNaN(odd) || isNaN(stake) || odd < 1.01 || stake <= 0) {
+        resultado.innerHTML = '<span class="erro">Preencha corretamente os campos (números válidos).</span>';
+        return;
+      }
+
+      try {
+        if (tipo === 'lay') {
+          const responsabilidade = stake * (odd - 1);
+          const oddBack = oddBackStr ? parseFloat(oddBackStr) : odd + 0.05;
+          if (isNaN(oddBack) || oddBack <= odd) {
+            resultado.innerHTML = 'Para garantir lucro, a odd do BACK deve ser <strong>maior</strong> que ' + fmtOdd(odd) + ' (odd do Lay).';
+            return;
+          }
+          const stakeBack = (stake + responsabilidade) / oddBack;
+          const lucroGarantido = stake - stakeBack;
+          const lucroLiquido = lucroGarantido * FATOR_TAXA;
+
+          resultado.innerHTML =
+            '💡 Lay ' + stake + ' @ ' + fmtOdd(odd) + ' e Back ' + stake + ' @ ' + fmtOdd(odd) + ' são a mesma posição. O fechamento fica 0,05 a seu favor.\n\n' +
+            '--- Sua entrada atual (LAY) ---\n' +
+            'Responsabilidade: ' + fmt(responsabilidade) + '\n\n' +
+            'Lucro da sua entrada (Lay):\n' +
+            '  • Se o time PERDER (sua Lay ganha): <span class="positivo">' + fmt(stake) + '</span>\n' +
+            '  • Se o time GANHAR (sua Lay perde): <span class="negativo">' + fmt(-responsabilidade) + '</span>\n\n' +
+            '--- Entrada sugerida para GARANTIR lucro (BACK em verde) ---\n' +
+            'Odd do BACK a pegar: ' + fmtOdd(oddBack) + ' (mínimo: acima de ' + fmtOdd(odd) + ')\n' +
+            'Valor para apostar no BACK: ' + fmt(stakeBack) + '\n\n' +
+            'Lucro GARANTIDO (com as duas entradas):\n' +
+            '  • Bruto: ' + fmt(lucroGarantido) + '\n' +
+            '  • Líquido (após taxa ' + TAXA_PCT + '%): <strong>' + fmt(lucroLiquido) + '</strong>\n\n' +
+            '⚠ O valor acima é só para a odd ' + fmtOdd(oddBack) + '. Se pegar outra odd, preencha "Odd do BACK (opcional)" e calcule de novo.\n' +
+            '  • Só não pode pegar odd ≤ ' + fmtOdd(odd) + ' no Back, senão pode ter prejuízo.';
+
+          atualizarMatrizLay(stake, responsabilidade, oddBack);
+        } else {
+          let oddLay = odd - 0.05;
+          if (oddLay < 1.01) oddLay = 1.02;
+          const stakeLay = (stake * odd) / oddLay;
+          const responsabilidade = stakeLay * (oddLay - 1);
+          const lucroGarantido = stakeLay - stake;
+          const lucroLiquido = lucroGarantido * FATOR_TAXA;
+
+          resultado.innerHTML =
+            '💡 Back ' + stake + ' @ ' + fmtOdd(odd) + ' e Lay ' + stake + ' @ ' + fmtOdd(odd) + ' são a mesma posição. O fechamento fica 0,05 a seu favor.\n\n' +
+            '--- Sua entrada atual (BACK) ---\n' +
+            'Lucro da sua entrada (Back):\n' +
+            '  • Se o time GANHAR: <span class="positivo">' + fmt(stake * (odd - 1)) + '</span>\n' +
+            '  • Se o time PERDER: <span class="negativo">' + fmt(-stake) + '</span>\n\n' +
+            '--- Entrada sugerida para GARANTIR lucro (LAY) ---\n' +
+            'Odd do LAY a pegar: ' + fmtOdd(oddLay) + '\n' +
+            'Valor (stake) no LAY: ' + fmt(stakeLay) + '\n' +
+            'Responsabilidade LAY: ' + fmt(responsabilidade) + '\n\n' +
+            'Lucro GARANTIDO (com as duas entradas):\n' +
+            '  • Bruto: ' + fmt(lucroGarantido) + '\n' +
+            '  • Líquido (após taxa ' + TAXA_PCT + '%): <strong>' + fmt(lucroLiquido) + '</strong>';
+
+          atualizarMatrizBack(stake, odd, oddLay);
+        }
+      } catch (e) {
+        resultado.innerHTML = '<span class="erro">Preencha corretamente os campos.</span>';
+      }
+    }
+
+    $('btnCalcular').addEventListener('click', calcular);
+    $('odd').addEventListener('keypress', function(e) { if (e.key === 'Enter') calcular(); });
+    $('stake').addEventListener('keypress', function(e) { if (e.key === 'Enter') calcular(); });
+    $('oddBack').addEventListener('keypress', function(e) { if (e.key === 'Enter') calcular(); });
+  </script>
+</body>
+</html>
